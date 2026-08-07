@@ -1,5 +1,8 @@
 import { Component, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+// @ts-ignore
+import AnsiToHtml from 'ansi-to-html';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
@@ -30,6 +33,8 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
   project = input.required<Project>();
 
   private projectService = inject(ProjectService);
+  private sanitizer = inject(DomSanitizer);
+  private ansiConverter = new AnsiToHtml({ escapeXML: true });
   private pollInterval: ReturnType<typeof setInterval> | null = null;
   private wsConnections = new Map<string, WebSocket>();
 
@@ -78,6 +83,10 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
 
   getLogs(serviceName: string): string[] {
     return this.logs()[serviceName] ?? [];
+  }
+
+  toHtml(line: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(this.ansiConverter.toHtml(line));
   }
 
   start(serviceName: string) {
