@@ -1,0 +1,17 @@
+.container {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 80px;
+
+  &.error p {
+    color: #c62828;
+    font-size: 16px;
+  }
+}

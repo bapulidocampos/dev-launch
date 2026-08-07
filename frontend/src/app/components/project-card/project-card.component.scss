@@ -1,0 +1,65 @@
+.project-card {
+  margin-bottom: 16px;
+}
+
+.service-item {
+  height: auto;
+  padding: 8px 0;
+}
+
+.service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 16px;
+}
+
+.service-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.service-name {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.service-command {
+  font-family: monospace;
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.service-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.status-chip {
+  font-size: 11px;
+  min-height: 22px;
+  padding: 0 8px;
+
+  &.status-stopped {
+    background-color: #f5f5f5;
+    color: #757575;
+  }
+
+  &.status-running {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &.status-error {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}
