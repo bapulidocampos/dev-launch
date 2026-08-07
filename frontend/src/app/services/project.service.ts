@@ -1,0 +1,30 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Project } from '../models/project.model';
+
+@Injectable({ providedIn: 'root' })
+export class ProjectService {
+  private http = inject(HttpClient);
+  private baseUrl = 'http://localhost:8080/api';
+
+  getAll(): Observable<Project[]> {
+    return this.http.get<Project[]>(`${this.baseUrl}/projects`);
+  }
+
+  getOne(name: string): Observable<Project> {
+    return this.http.get<Project>(`${this.baseUrl}/projects/${name}`);
+  }
+
+  create(project: Project): Observable<Project> {
+    return this.http.post<Project>(`${this.baseUrl}/projects`, project);
+  }
+
+  update(name: string, project: Project): Observable<Project> {
+    return this.http.put<Project>(`${this.baseUrl}/projects/${name}`, project);
+  }
+
+  delete(name: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/projects/${name}`);
+  }
+}
