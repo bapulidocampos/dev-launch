@@ -43,6 +43,29 @@
   flex-shrink: 0;
 }
 
+.log-panel {
+  background: #1e1e1e;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin: 4px 0 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.log-line {
+  color: #d4d4d4;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.log-empty {
+  color: #666;
+  font-style: italic;
+}
+
 .status-chip {
   font-size: 11px;
   min-height: 22px;

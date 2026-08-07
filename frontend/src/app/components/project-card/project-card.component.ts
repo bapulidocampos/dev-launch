@@ -31,9 +31,12 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
 
   private projectService = inject(ProjectService);
   private pollInterval: ReturnType<typeof setInterval> | null = null;
+  private wsConnections = new Map<string, WebSocket>();
 
   statuses = signal<Record<string, ServiceStatus>>({});
   loading = signal<Record<string, boolean>>({});
+  logsOpen = signal<Record<string, boolean>>({});
+  logs = signal<Record<string, string[]>>({});
 
   ngOnInit() {
     this.pollStatuses();
@@ -42,6 +45,7 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (this.pollInterval) clearInterval(this.pollInterval);
+    this.wsConnections.forEach((ws) => ws.close());
   }
 
   private pollStatuses() {
@@ -68,12 +72,23 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
     return this.loading()[serviceName] ?? false;
   }
 
+  isLogsOpen(serviceName: string): boolean {
+    return this.logsOpen()[serviceName] ?? false;
+  }
+
+  getLogs(serviceName: string): string[] {
+    return this.logs()[serviceName] ?? [];
+  }
+
   start(serviceName: string) {
     this.setLoading(serviceName, true);
     this.projectService.startService(this.project().name, serviceName).subscribe({
       next: () => {
         this.setStatus(serviceName, 'running');
         this.setLoading(serviceName, false);
+        if (this.isLogsOpen(serviceName)) {
+          this.connectWs(serviceName);
+        }
       },
       error: () => this.setLoading(serviceName, false),
     });
@@ -85,8 +100,42 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
       next: () => {
         this.setStatus(serviceName, 'stopped');
         this.setLoading(serviceName, false);
+        this.disconnectWs(serviceName);
       },
       error: () => this.setLoading(serviceName, false),
     });
+  }
+
+  toggleLogs(serviceName: string) {
+    const open = !this.isLogsOpen(serviceName);
+    this.logsOpen.update((l) => ({ ...l, [serviceName]: open }));
+    if (open) {
+      this.logs.update((l) => ({ ...l, [serviceName]: [] }));
+      this.connectWs(serviceName);
+    } else {
+      this.disconnectWs(serviceName);
+    }
+  }
+
+  private connectWs(serviceName: string) {
+    this.disconnectWs(serviceName);
+    const url = `ws://localhost:8080/api/projects/${this.project().name}/services/${serviceName}/logs/ws`;
+    const ws = new WebSocket(url);
+    ws.onmessage = (event) => {
+      this.logs.update((l) => ({
+        ...l,
+        [serviceName]: [...(l[serviceName] ?? []), event.data],
+      }));
+    };
+    ws.onerror = () => this.disconnectWs(serviceName);
+    this.wsConnections.set(serviceName, ws);
+  }
+
+  private disconnectWs(serviceName: string) {
+    const ws = this.wsConnections.get(serviceName);
+    if (ws) {
+      ws.close();
+      this.wsConnections.delete(serviceName);
+    }
   }
 }
