@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 
 	"dev-launch/core"
 	"dev-launch/models"
@@ -37,7 +38,11 @@ func (h *ProjectHandler) Create(c *gin.Context) {
 		return
 	}
 	if err := h.store.Add(p); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		status := http.StatusInternalServerError
+		if strings.Contains(err.Error(), "already exists") {
+			status = http.StatusConflict
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusCreated, p)

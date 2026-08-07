@@ -2,6 +2,7 @@ package core
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"sync"
 
@@ -58,6 +59,11 @@ func (s *Store) GetByName(name string) (*models.Project, bool) {
 func (s *Store) Add(p models.Project) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	for _, existing := range s.projects {
+		if existing.Name == p.Name {
+			return fmt.Errorf("project %q already exists", p.Name)
+		}
+	}
 	s.projects = append(s.projects, p)
 	return s.save()
 }

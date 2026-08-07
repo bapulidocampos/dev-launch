@@ -4,7 +4,7 @@ Context guide for Claude Code when working in this repo. Read it before proposin
 
 ## Project name
 
-**dev-launch** (repo: `github.com/YOUR_USERNAME/dev-launch`). When generating package names, the Go module (`go.mod`), or the README title, use `dev-launch` consistently. Internal command/CLI names can be abbreviated later (`devlaunch`, `dl`), but the product and repo name is `dev-launch`.
+**dev-launch**. When generating package names, the Go module (`go.mod`), internal Go imports (`dev-launch/...`), or the README title, use `dev-launch` consistently. Do not include a personal GitHub username in the Go module path. Internal command/CLI names can be abbreviated later (`devlaunch`, `dl`), but the product and repo name is `dev-launch`.
 
 ## What this project is
 
