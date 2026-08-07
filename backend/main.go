@@ -27,7 +27,9 @@ func main() {
 		c.Next()
 	})
 
+	runner := core.NewRunner()
 	ph := handlers.NewProjectHandler(store)
+	rh := handlers.NewRunnerHandler(store, runner)
 
 	api := r.Group("/api")
 	{
@@ -36,6 +38,11 @@ func main() {
 		api.POST("/projects", ph.Create)
 		api.PUT("/projects/:name", ph.Update)
 		api.DELETE("/projects/:name", ph.Delete)
+
+		api.POST("/projects/:name/services/:service/start", rh.Start)
+		api.POST("/projects/:name/services/:service/stop", rh.Stop)
+		api.GET("/projects/:name/services/:service/status", rh.Status)
+		api.GET("/projects/:name/services/:service/logs", rh.Logs)
 	}
 
 	log.Println("dev-launch backend running on :8080")
