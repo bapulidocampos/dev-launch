@@ -56,7 +56,7 @@
         @if (isLogsOpen(service.name)) {
           <div class="log-panel">
             @for (line of getLogs(service.name); track $index) {
-              <div class="log-line">{{ line }}</div>
+              <div class="log-line" [innerHTML]="toHtml(line)"></div>
             }
             @if (getLogs(service.name).length === 0) {
               <div class="log-empty">No logs yet...</div>
