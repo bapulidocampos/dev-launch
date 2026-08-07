@@ -1,0 +1,31 @@
+<mat-card class="project-card">
+  <mat-card-header>
+    <mat-card-title>{{ project().name }}</mat-card-title>
+    <mat-card-subtitle>{{ project().basePath }}</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <mat-list>
+      @for (service of project().services; track service.name) {
+        <mat-list-item class="service-item">
+          <div class="service-row">
+            <div class="service-info">
+              <span class="service-name">{{ service.name }}</span>
+              <span class="service-command">{{ service.command }}</span>
+            </div>
+            <div class="service-actions">
+              <mat-chip class="status-chip status-stopped">stopped</mat-chip>
+              <button mat-icon-button color="primary" title="Start">
+                <mat-icon>play_arrow</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" title="Stop" disabled>
+                <mat-icon>stop</mat-icon>
+              </button>
+            </div>
+          </div>
+        </mat-list-item>
+        <mat-divider />
+      }
+    </mat-list>
+  </mat-card-content>
+</mat-card>
