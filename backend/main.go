@@ -43,6 +43,7 @@ func main() {
 		api.PUT("/projects/:name", ph.Update)
 		api.DELETE("/projects/:name", ph.Delete)
 
+		api.POST("/projects/:name/services/:service/open-cursor", rh.OpenInCursor)
 		api.POST("/projects/:name/services/:service/start", rh.Start)
 		api.POST("/projects/:name/services/:service/stop", rh.Stop)
 		api.GET("/projects/:name/services/:service/status", rh.Status)

@@ -115,6 +115,10 @@ export class ProjectCardComponent implements OnInit, OnDestroy {
     });
   }
 
+  openInCursor(serviceName: string) {
+    this.projectService.openInCursor(this.project().name, serviceName).subscribe();
+  }
+
   toggleLogs(serviceName: string) {
     const open = !this.isLogsOpen(serviceName);
     this.logsOpen.update((l) => ({ ...l, [serviceName]: open }));
