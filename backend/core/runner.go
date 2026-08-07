@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"syscall"
 )
 
 type ServiceStatus string
@@ -73,6 +74,7 @@ func (r *Runner) Start(projectName, serviceName, command, workDir string) error 
 
 	cmd := exec.Command(parts[0], parts[1:]...)
 	cmd.Dir = workDir
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -115,6 +117,17 @@ func (r *Runner) Start(projectName, serviceName, command, workDir string) error 
 	return nil
 }
 
+func (r *Runner) StopAll() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, rp := range r.processes {
+		if rp.Status == StatusRunning {
+			syscall.Kill(-rp.cmd.Process.Pid, syscall.SIGKILL)
+			rp.Status = StatusStopped
+		}
+	}
+}
+
 func (r *Runner) Stop(projectName, serviceName string) error {
 	key := processKey{projectName, serviceName}
 
@@ -126,8 +139,8 @@ func (r *Runner) Stop(projectName, serviceName string) error {
 		return fmt.Errorf("service %q is not running", serviceName)
 	}
 
-	if err := rp.cmd.Process.Kill(); err != nil {
-		return fmt.Errorf("kill process: %w", err)
+	if err := syscall.Kill(-rp.cmd.Process.Pid, syscall.SIGKILL); err != nil {
+		return fmt.Errorf("kill process group: %w", err)
 	}
 	rp.Status = StatusStopped
 	return nil
