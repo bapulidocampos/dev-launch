@@ -2,6 +2,9 @@ package main
 
 import (
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"dev-launch/core"
 	"dev-launch/handlers"
@@ -44,6 +47,15 @@ func main() {
 		api.GET("/projects/:name/services/:service/status", rh.Status)
 		api.GET("/projects/:name/services/:service/logs", rh.Logs)
 	}
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	go func() {
+		<-quit
+		log.Println("shutting down — stopping all services...")
+		runner.StopAll()
+		os.Exit(0)
+	}()
 
 	log.Println("dev-launch backend running on :8080")
 	if err := r.Run(":8080"); err != nil {
