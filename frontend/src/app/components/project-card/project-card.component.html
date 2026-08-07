@@ -14,13 +14,32 @@
               <span class="service-command">{{ service.command }}</span>
             </div>
             <div class="service-actions">
-              <mat-chip class="status-chip status-stopped">stopped</mat-chip>
-              <button mat-icon-button color="primary" title="Start">
-                <mat-icon>play_arrow</mat-icon>
-              </button>
-              <button mat-icon-button color="warn" title="Stop" disabled>
-                <mat-icon>stop</mat-icon>
-              </button>
+              <mat-chip [class]="'status-chip status-' + getStatus(service.name)">
+                {{ getStatus(service.name) }}
+              </mat-chip>
+
+              @if (isLoading(service.name)) {
+                <mat-spinner diameter="24" />
+              } @else {
+                <button
+                  mat-icon-button
+                  color="primary"
+                  title="Start"
+                  [disabled]="getStatus(service.name) === 'running'"
+                  (click)="start(service.name)"
+                >
+                  <mat-icon>play_arrow</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  title="Stop"
+                  [disabled]="getStatus(service.name) !== 'running'"
+                  (click)="stop(service.name)"
+                >
+                  <mat-icon>stop</mat-icon>
+                </button>
+              }
             </div>
           </div>
         </mat-list-item>

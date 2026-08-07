@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Project } from '../models/project.model';
 
+export type ServiceStatus = 'stopped' | 'running' | 'error';
+
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
   private http = inject(HttpClient);
@@ -26,5 +28,25 @@ export class ProjectService {
 
   delete(name: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/projects/${name}`);
+  }
+
+  startService(projectName: string, serviceName: string): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(
+      `${this.baseUrl}/projects/${projectName}/services/${serviceName}/start`,
+      {}
+    );
+  }
+
+  stopService(projectName: string, serviceName: string): Observable<{ status: string }> {
+    return this.http.post<{ status: string }>(
+      `${this.baseUrl}/projects/${projectName}/services/${serviceName}/stop`,
+      {}
+    );
+  }
+
+  getServiceStatus(projectName: string, serviceName: string): Observable<{ status: ServiceStatus }> {
+    return this.http.get<{ status: ServiceStatus }>(
+      `${this.baseUrl}/projects/${projectName}/services/${serviceName}/status`
+    );
   }
 }
