@@ -1,4 +1,4 @@
-module github.com/braiaan/dev-launch
+module dev-launch
 
 go 1.25.0
 

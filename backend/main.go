@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"github.com/braiaan/dev-launch/core"
-	"github.com/braiaan/dev-launch/handlers"
+	"dev-launch/core"
+	"dev-launch/handlers"
 	"github.com/gin-gonic/gin"
 )
 

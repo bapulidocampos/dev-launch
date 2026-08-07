@@ -3,8 +3,8 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/braiaan/dev-launch/core"
-	"github.com/braiaan/dev-launch/models"
+	"dev-launch/core"
+	"dev-launch/models"
 	"github.com/gin-gonic/gin"
 )
 

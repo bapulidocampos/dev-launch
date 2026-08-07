@@ -5,7 +5,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/braiaan/dev-launch/models"
+	"dev-launch/models"
 )
 
 type Store struct {
