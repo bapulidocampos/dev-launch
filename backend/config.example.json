@@ -1,0 +1,20 @@
+[
+  {
+    "name": "my-app",
+    "basePath": "/path/to/my-app",
+    "services": [
+      {
+        "name": "api",
+        "path": "/path/to/my-app/api",
+        "command": "go run main.go",
+        "enabled": true
+      },
+      {
+        "name": "frontend",
+        "path": "/path/to/my-app/frontend",
+        "command": "npm start",
+        "enabled": true
+      }
+    ]
+  }
+]
