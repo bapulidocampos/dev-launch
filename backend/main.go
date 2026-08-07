@@ -33,6 +33,7 @@ func main() {
 	runner := core.NewRunner()
 	ph := handlers.NewProjectHandler(store)
 	rh := handlers.NewRunnerHandler(store, runner)
+	lh := handlers.NewLogsHandler(runner)
 
 	api := r.Group("/api")
 	{
@@ -46,6 +47,7 @@ func main() {
 		api.POST("/projects/:name/services/:service/stop", rh.Stop)
 		api.GET("/projects/:name/services/:service/status", rh.Status)
 		api.GET("/projects/:name/services/:service/logs", rh.Logs)
+		api.GET("/projects/:name/services/:service/logs/ws", lh.Stream)
 	}
 
 	quit := make(chan os.Signal, 1)

@@ -19,11 +19,12 @@ const (
 )
 
 type RunningProcess struct {
-	cmd    *exec.Cmd
-	PID    int
-	Status ServiceStatus
-	mu     sync.Mutex
-	logs   []string
+	cmd         *exec.Cmd
+	PID         int
+	Status      ServiceStatus
+	mu          sync.Mutex
+	logs        []string
+	subscribers map[chan string]struct{}
 }
 
 func (rp *RunningProcess) appendLog(line string) {
@@ -33,6 +34,12 @@ func (rp *RunningProcess) appendLog(line string) {
 		rp.logs = rp.logs[1:]
 	}
 	rp.logs = append(rp.logs, line)
+	for ch := range rp.subscribers {
+		select {
+		case ch <- line:
+		default:
+		}
+	}
 }
 
 func (rp *RunningProcess) Logs() []string {
@@ -41,6 +48,21 @@ func (rp *RunningProcess) Logs() []string {
 	out := make([]string, len(rp.logs))
 	copy(out, rp.logs)
 	return out
+}
+
+func (rp *RunningProcess) Subscribe() chan string {
+	ch := make(chan string, 256)
+	rp.mu.Lock()
+	rp.subscribers[ch] = struct{}{}
+	rp.mu.Unlock()
+	return ch
+}
+
+func (rp *RunningProcess) Unsubscribe(ch chan string) {
+	rp.mu.Lock()
+	delete(rp.subscribers, ch)
+	rp.mu.Unlock()
+	close(ch)
 }
 
 type processKey struct {
@@ -93,9 +115,10 @@ func (r *Runner) Start(projectName, serviceName, command, workDir string) error 
 	}
 
 	rp := &RunningProcess{
-		cmd:    cmd,
-		PID:    cmd.Process.Pid,
-		Status: StatusRunning,
+		cmd:         cmd,
+		PID:         cmd.Process.Pid,
+		Status:      StatusRunning,
+		subscribers: make(map[chan string]struct{}),
 	}
 	r.processes[key] = rp
 	r.mu.Unlock()
@@ -163,6 +186,12 @@ func (r *Runner) GetLogs(projectName, serviceName string) []string {
 		return nil
 	}
 	return rp.Logs()
+}
+
+func (r *Runner) GetProcess(projectName, serviceName string) *RunningProcess {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	return r.processes[processKey{projectName, serviceName}]
 }
 
 func pipeLines(r io.Reader, rp *RunningProcess) {

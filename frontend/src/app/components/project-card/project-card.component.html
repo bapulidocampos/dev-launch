@@ -40,9 +40,30 @@
                   <mat-icon>stop</mat-icon>
                 </button>
               }
+
+              <button
+                mat-icon-button
+                title="Logs"
+                [color]="isLogsOpen(service.name) ? 'accent' : ''"
+                (click)="toggleLogs(service.name)"
+              >
+                <mat-icon>terminal</mat-icon>
+              </button>
             </div>
           </div>
         </mat-list-item>
+
+        @if (isLogsOpen(service.name)) {
+          <div class="log-panel">
+            @for (line of getLogs(service.name); track $index) {
+              <div class="log-line">{{ line }}</div>
+            }
+            @if (getLogs(service.name).length === 0) {
+              <div class="log-empty">No logs yet...</div>
+            }
+          </div>
+        }
+
         <mat-divider />
       }
     </mat-list>
