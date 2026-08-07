@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"os/exec"
 	"strings"
 
 	"dev-launch/core"
@@ -83,6 +84,34 @@ func (h *RunnerHandler) Status(c *gin.Context) {
 
 	status := h.runner.GetStatus(projectName, serviceName)
 	c.JSON(http.StatusOK, gin.H{"status": status})
+}
+
+func (h *RunnerHandler) OpenInCursor(c *gin.Context) {
+	projectName := c.Param("name")
+	serviceName := c.Param("service")
+
+	project, ok := h.store.GetByName(projectName)
+	if !ok {
+		c.JSON(http.StatusNotFound, gin.H{"error": "project not found"})
+		return
+	}
+
+	path := project.BasePath
+	for _, s := range project.Services {
+		if s.Name == serviceName {
+			if s.Path != "" {
+				path = s.Path
+			}
+			break
+		}
+	}
+
+	if err := exec.Command("cursor", path).Start(); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "cursor not found in PATH"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"opened": path})
 }
 
 func (h *RunnerHandler) Logs(c *gin.Context) {

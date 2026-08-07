@@ -43,6 +43,14 @@
 
               <button
                 mat-icon-button
+                title="Open in Cursor"
+                (click)="openInCursor(service.name)"
+              >
+                <mat-icon>code</mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
                 title="Logs"
                 [color]="isLogsOpen(service.name) ? 'accent' : ''"
                 (click)="toggleLogs(service.name)"

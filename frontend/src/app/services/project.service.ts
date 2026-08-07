@@ -30,6 +30,13 @@ export class ProjectService {
     return this.http.delete<void>(`${this.baseUrl}/projects/${name}`);
   }
 
+  openInCursor(projectName: string, serviceName: string): Observable<{ opened: string }> {
+    return this.http.post<{ opened: string }>(
+      `${this.baseUrl}/projects/${projectName}/services/${serviceName}/open-cursor`,
+      {}
+    );
+  }
+
   startService(projectName: string, serviceName: string): Observable<{ status: string }> {
     return this.http.post<{ status: string }>(
       `${this.baseUrl}/projects/${projectName}/services/${serviceName}/start`,
